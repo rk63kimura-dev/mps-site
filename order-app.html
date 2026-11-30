@@ -515,13 +515,17 @@ function updateTodayBanner() {
   `;
 }
 
+const LAST_MORNING_PICKUP = '2026-12-05';
+const MORNING_ORDERS_END = Date.parse(LAST_MORNING_PICKUP + 'T09:45:00+09:00');
+
 function buildDateOptions() {
   const select = document.getElementById('pickupDate');
   const dayNames = ['日', '月', '火', '水', '木', '金', '土'];
   const today = new Date();
   let count = 0;
   let d = new Date(today);
-  while (count < 3) {
+  const lastDay = new Date(LAST_MORNING_PICKUP + 'T23:59:59');
+  while (count < 3 && d <= lastDay) {
     const dow = d.getDay();
     const year = d.getFullYear();
     const month = d.getMonth() + 1;
@@ -1004,6 +1008,10 @@ const morningWithoutDrink = items.find(m => {
     items: payloadItems,
   };
 
+    if (pickupDate > LAST_MORNING_PICKUP || Date.now() >= MORNING_ORDERS_END) {
+      showError('朝の予約注文は12月5日受取分で受付終了です。');
+      return;
+    }
     await fetch(GAS_URL, {
       method: 'POST',
       mode: 'no-cors',
@@ -1125,7 +1133,12 @@ if (isContainerPickup(location.search)) {
   };
   script.src = 'container-order.js';
   document.body.appendChild(script);
+} else if (Date.now() >= MORNING_ORDERS_END) {
+  const header = document.querySelector('header');
+  header.querySelector('.header-tagline').textContent = '朝の予約受付は12月5日で終了しました';
+  document.body.replaceChildren(header);
 } else {
+  document.querySelector('.header-tagline span').textContent = '朝の店頭受取は12月5日（土）が最終日です';
   renderMenu();
   updateTodayBanner();
   buildDateOptions();
