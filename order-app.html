@@ -472,6 +472,7 @@ async function loadMorningStock() {
 
 function isClosedDate(year, month, day) {
   return year === 2026 && (
+    (month === 12 && day === 2) ||
     (month === 8 && (day === 14 || day === 31)) ||
     (month === 9 && day >= 9 && day <= 14) ||
     (month === 10 && (day === 1 || day === 12 || day === 18 || day === 24)) ||
@@ -1008,6 +1009,10 @@ const morningWithoutDrink = items.find(m => {
     items: payloadItems,
   };
 
+    if (isClosedDate(...pickupDate.split('-').map(Number))) {
+      showError('この日は休業です。別の受取日をお選びください。');
+      return;
+    }
     if (pickupDate > LAST_MORNING_PICKUP || Date.now() >= MORNING_ORDERS_END) {
       showError('朝の予約注文は12月5日受取分で受付終了です。');
       return;
