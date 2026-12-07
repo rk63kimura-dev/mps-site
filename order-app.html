@@ -434,15 +434,14 @@ async function initLiff() {
   try {
     await liff.init({ liffId: LIFF_ID });
 
-    if (!liff.isLoggedIn()) {
-      const containerMode = isContainerPickup(location.search);
+    const containerMode = isContainerPickup(location.search);
 
-      if (containerMode) {
-        const redirectUri =
-          location.origin + location.pathname + '?pickup=container';
-        liff.login({ redirectUri });
-      } else {
+    // お昼予約は外部ブラウザからでも使えるよう、LINEログインを必須にしない。
+    // LINE内ですでにログイン済みの場合だけプロフィールを取得する。
+    if (!liff.isLoggedIn()) {
+      if (!containerMode) {
         liff.login();
+        return;
       }
       return;
     }
@@ -1165,6 +1164,16 @@ function isContainerPickup(search) {
   try {
     if (sessionStorage.getItem('thePeacePickupMode') === 'container') return true;
   } catch (e) {}
+
+  // すでにLIFFログイン後のコールバックURLになっている場合も、
+  // 朝営業終了後はお昼予約として復元する。
+  if (
+    Date.now() >= MORNING_ORDERS_END &&
+    (params.has('code') || params.has('liffClientId') || params.has('liffRedirectUri'))
+  ) {
+    try { sessionStorage.setItem('thePeacePickupMode', 'container'); } catch (e) {}
+    return true;
+  }
 
   return false;
 }
