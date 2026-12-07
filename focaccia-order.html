@@ -108,7 +108,7 @@ input:focus,select:focus{border-bottom-color:var(--accent)}
   <div class="sub">FOCACCIA SANDWICHES</div>
   <div class="title">
     フォカッチャ持ち帰り予約
-    <small>2個入り ¥500｜1日3セット限定</small>
+    <small>2個入り ¥500｜1日3セット限定｜前日までの予約</small>
   </div>
 </header>
 
@@ -160,7 +160,7 @@ input:focus,select:focus{border-bottom-color:var(--accent)}
 </div>
 
 <div class="error" id="error"></div>
-<div class="note">※ 在庫は受取日ごとに管理しています。変更やキャンセルはLINEでご連絡ください。</div>
+<div class="note">※ 当日予約はできません。前日までにご予約ください。受取は翌日以降の11:00〜15:00です。変更やキャンセルはLINEでご連絡ください。</div>
 
 <div class="submit-wrap">
   <button class="submit" id="submitBtn" onclick="submitOrder()">予約する</button>
@@ -221,6 +221,7 @@ function buildDateOptions() {
   const days = ['日','月','火','水','木','金','土'];
   const today = new Date();
   let d = new Date(today);
+  d.setDate(d.getDate()+1); // 当日は不可。最短で翌日
   let count = 0;
 
   while (count < 3) {
@@ -235,7 +236,7 @@ function buildDateOptions() {
     const label=`${mm}/${dd}（${days[d.getDay()]}）`;
     const opt=document.createElement('option');
     opt.value=value;
-    opt.textContent=(d.toDateString()===today.toDateString()?'今日 ':'')+label;
+    opt.textContent=(count===0?'最短 ':'')+label;
     select.appendChild(opt);
     count++;
     d.setDate(d.getDate()+1);
@@ -319,24 +320,13 @@ async function onDateChange() {
   remaining = await getStock(selectedDate);
   updateUI();
 
-  const now = new Date();
-  const todayStr = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
-  const isToday = selectedDate === todayStr;
-
   timeSelect.disabled = false;
-  let h=7,m=15;
-  while (h<11 || (h===11 && m===0)) {
+  let h=11,m=0;
+  while (h<15 || (h===15 && m===0)) {
     const label=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
     const opt=document.createElement('option');
     opt.value=label;
     opt.textContent=label;
-
-    const cutoff = now.getHours()>9 || (now.getHours()===9 && now.getMinutes()>=45);
-    const nowPlus15 = new Date(now.getTime()+15*60000);
-    if (isToday && (cutoff || h<nowPlus15.getHours() || (h===nowPlus15.getHours() && m<nowPlus15.getMinutes()))) {
-      opt.disabled=true;
-      opt.textContent=label+'（受付終了）';
-    }
     timeSelect.appendChild(opt);
     m+=15;
     if(m>=60){m-=60;h++;}
@@ -401,7 +391,20 @@ async function submitOrder(){
   clearError();
   if(!name){showError('お名前を入力してください');return;}
   if(!date){showError('ピックアップ日付を選んでください');return;}
+
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  const selected = new Date(date + 'T00:00:00+09:00');
+  if (selected <= today) {
+    showError('フォカッチャは前日までの予約制です。翌日以降を選んでください');
+    return;
+  }
+
   if(!time){showError('ピックアップ時間を選んでください');return;}
+  if(time < '11:00' || time > '15:00'){
+    showError('受取時間は11:00〜15:00から選んでください');
+    return;
+  }
   if(qty<1){showError('セット数を選んでください');return;}
 
   submitInProgress=true;
