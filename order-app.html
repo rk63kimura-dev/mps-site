@@ -433,10 +433,20 @@ async function initLiff() {
 
   try {
     await liff.init({ liffId: LIFF_ID });
+
     if (!liff.isLoggedIn()) {
-      liff.login();
+      const containerMode = isContainerPickup(location.search);
+
+      if (containerMode) {
+        const redirectUri =
+          location.origin + location.pathname + '?pickup=container';
+        liff.login({ redirectUri });
+      } else {
+        liff.login();
+      }
       return;
     }
+
     const profile = await liff.getProfile();
     lineUserId = profile.userId;
     lineDisplayName = profile.displayName;
@@ -1124,14 +1134,24 @@ function resetOrder() {
 function isContainerPickup(search) {
   const params = new URLSearchParams(search);
 
-  // 初回アクセス時にお昼モードを同じタブへ記憶。
-  // LIFFログイン後は pickup=container がURLから消えることがあるため、
-  // sessionStorage から復元して朝予約へ戻らないようにする。
   if (params.get('pickup') === 'container') {
     try { sessionStorage.setItem('thePeacePickupMode', 'container'); } catch (e) {}
     return true;
   }
 
+  // LINEログイン直後は liffRedirectUri に元URLが入る場合がある。
+  const rawRedirect = params.get('liffRedirectUri') || '';
+  if (rawRedirect) {
+    try {
+      const redirectUrl = new URL(rawRedirect, location.origin);
+      if (redirectUrl.searchParams.get('pickup') === 'container') {
+        try { sessionStorage.setItem('thePeacePickupMode', 'container'); } catch (e) {}
+        return true;
+      }
+    } catch (e) {}
+  }
+
+  // 古いLIFFの戻り方にも対応。
   const liffState = params.get('liff.state') || '';
   const start = liffState.indexOf('?');
   if (
