@@ -1123,10 +1123,30 @@ function resetOrder() {
 
 function isContainerPickup(search) {
   const params = new URLSearchParams(search);
-  if (params.get('pickup') === 'container') return true;
-  const state = params.get('liff.state') || '';
-  const start = state.indexOf('?');
-  return start >= 0 && new URLSearchParams(state.slice(start + 1).split('#')[0]).get('pickup') === 'container';
+
+  // 初回アクセス時にお昼モードを同じタブへ記憶。
+  // LIFFログイン後は pickup=container がURLから消えることがあるため、
+  // sessionStorage から復元して朝予約へ戻らないようにする。
+  if (params.get('pickup') === 'container') {
+    try { sessionStorage.setItem('thePeacePickupMode', 'container'); } catch (e) {}
+    return true;
+  }
+
+  const liffState = params.get('liff.state') || '';
+  const start = liffState.indexOf('?');
+  if (
+    start >= 0 &&
+    new URLSearchParams(liffState.slice(start + 1).split('#')[0]).get('pickup') === 'container'
+  ) {
+    try { sessionStorage.setItem('thePeacePickupMode', 'container'); } catch (e) {}
+    return true;
+  }
+
+  try {
+    if (sessionStorage.getItem('thePeacePickupMode') === 'container') return true;
+  } catch (e) {}
+
+  return false;
 }
 
 if (isContainerPickup(location.search)) {
