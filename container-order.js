@@ -40,7 +40,7 @@
     const result = [];
     for (let minute = 660; minute <= 900; minute += 15) {
       const label = Math.floor(minute / 60) + ':' + String(minute % 60).padStart(2, '0');
-      if (Date.parse(day + 'T' + label + ':00+09:00') >= Date.now() + 1800000) result.push(label);
+      if (Date.parse(day + 'T' + label + ':00+09:00') >= Date.now() + 1200000) result.push(label);
     }
     return result;
   }
@@ -118,7 +118,7 @@
     }
 
     notice.innerHTML =
-      '受取は営業日の11:00〜15:00。ご注文は受取の30分前までです。<br>' +
+      '受取は営業日の11:00〜15:00。ご注文は受取の20分前までです。<br>' +
       'サンド1個につき対象ドリンク1杯を¥150でご注文いただけます。';
 
     for (const item of menu) {
