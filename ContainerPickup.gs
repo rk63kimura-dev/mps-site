@@ -152,7 +152,7 @@ function saveContainerPickup_(data) {
       !config.days.includes(data.day) ||
       !/^(1[1-4]:(00|15|30|45)|15:00)$/.test(data.time) ||
       !Number.isFinite(pickup) ||
-      pickup < Date.now() + 30 * 60000
+      pickup < Date.now() + 20 * 60000
     ) {
       throw Error('この受取日時の受付は終了しています。');
     }
