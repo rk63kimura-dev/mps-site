@@ -8,6 +8,8 @@
 const CONTAINER_MENU = [
   {id:'pork', name:'プルドポークサンド', price:650, sandwich:true},
   {id:'pork_cheese', name:'プルドポークサンド＆チーズ', price:750, sandwich:true},
+  {id:'pork_carrot', name:'プルドポークサンド＆キャロットラペ', price:900, sandwich:true},
+  {id:'pork_carrot_cheese', name:'プルドポークサンド＆キャロットラペ＆チェダーチーズ', price:1000, sandwich:true},
   {id:'pork_double', name:'プルドポークサンド ダブルサイズ', price:900, sandwich:true},
   {id:'pork_double_cheese', name:'プルドポークサンド ダブルサイズ＆チーズ', price:1000, sandwich:true},
   {id:'salmon', name:'厚切りスモークサーモン＆クリームチーズ', price:900, sandwich:true},
