@@ -146,6 +146,7 @@ input:focus,select:focus{border-bottom-color:var(--accent)}
       <option value="">日付を選んでください</option>
     </select>
   </div>
+  <p id="pickupVenue" class="stock" aria-live="polite" hidden></p>
   <div class="field">
     <label>🕐 ピックアップ時間</label>
     <select id="pickupTime" disabled>
@@ -216,6 +217,22 @@ async function initLiff() {
   }
 }
 
+const SHOWERS_PICKUP_DATES = new Set(['2026-12-19', '2026-12-20']);
+const CONTAINER_PICKUP_DATES = new Set([
+  '2026-12-17', '2026-12-18', '2026-12-21', '2026-12-22', '2026-12-23',
+  '2026-12-24', '2026-12-25', '2026-12-28', '2026-12-29'
+]);
+
+function getPickupVenue(date) {
+  if (SHOWERS_PICKUP_DATES.has(date)) {
+    return { name: 'SHOWERS（シャワーズ）', address: '神戸市中央区三宮町3丁目1-16' };
+  }
+  if (CONTAINER_PICKUP_DATES.has(date)) {
+    return { name: 'THE PEACE コンテナ', address: '神戸市中央区三宮町2丁目6-12' };
+  }
+  return null;
+}
+
 function buildDateOptions() {
   const select = document.getElementById('pickupDate');
   const days = ['日','月','火','水','木','金','土'];
@@ -236,7 +253,8 @@ function buildDateOptions() {
     const label=`${mm}/${dd}（${days[d.getDay()]}）`;
     const opt=document.createElement('option');
     opt.value=value;
-    opt.textContent=(count===0?'最短 ':'')+label;
+    const venue = getPickupVenue(value);
+    opt.textContent=(count===0?'最短 ':'')+label+(venue ? '｜'+venue.name : '');
     select.appendChild(opt);
     count++;
     d.setDate(d.getDate()+1);
@@ -305,6 +323,10 @@ async function getStock(dateVal) {
 
 async function onDateChange() {
   selectedDate = document.getElementById('pickupDate').value;
+  const venue = getPickupVenue(selectedDate);
+  const venueLine = document.getElementById('pickupVenue');
+  venueLine.textContent = venue ? '受取場所：'+venue.name+'｜'+venue.address : '';
+  venueLine.hidden = !venue;
   const timeSelect = document.getElementById('pickupTime');
   timeSelect.innerHTML = '<option value="">時間を選んでください</option>';
   qty = 0;
@@ -446,11 +468,20 @@ async function submitOrder(){
       body:JSON.stringify(payload)
     });
 
-    document.getElementById('successDetail').innerHTML =
-      '🍞 フォカッチャお持ち帰り2個入り × '+qty+
-      '<br>💰 合計 ¥'+total.toLocaleString()+
-      '<br>🕐 ピックアップ '+dateLabel+' '+time+
-      '<br>👤 '+name+' 様';
+    const venue = getPickupVenue(date);
+    const lines = [
+      '🍞 フォカッチャお持ち帰り2個入り × '+qty,
+      '💰 合計 ¥'+total.toLocaleString(),
+      '🕐 ピックアップ '+dateLabel+' '+time,
+      ...(venue ? ['📍 '+venue.name+'｜'+venue.address] : []),
+      '👤 '+name+' 様'
+    ];
+    const detail = document.getElementById('successDetail');
+    detail.textContent = '';
+    lines.forEach((line, index) => {
+      if (index) detail.appendChild(document.createElement('br'));
+      detail.appendChild(document.createTextNode(line));
+    });
 
     document.getElementById('success').classList.add('show');
   }catch(e){
