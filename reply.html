@@ -95,10 +95,8 @@ sendBtn.addEventListener('click',async()=>{
   sendBtn.disabled=true;
   sendBtn.textContent='送信中…';
   try{
-    await fetch(GAS_URL,{
+    const res=await fetch(GAS_URL,{
       method:'POST',
-      mode:'no-cors',
-      headers:{'Content-Type':'application/json'},
       body:JSON.stringify({
         type:'customerReply',
         row:Number(row),
@@ -106,10 +104,19 @@ sendBtn.addEventListener('click',async()=>{
         message:body
       })
     });
-    showStatus('送信しました。','ok');
+    const result=await res.json();
+
+    if(!result.ok){
+      if(result.error==='LINE ID unavailable'){
+        throw new Error('この注文ではお客様のLINE送信先を取得できていないため、返信できません。');
+      }
+      throw new Error(result.error || '送信に失敗しました。');
+    }
+
+    showStatus('LINEへの送信を確認しました。','ok');
     sendBtn.textContent='送信済み';
   }catch(e){
-    showStatus('送信できませんでした。通信状態をご確認ください。','err');
+    showStatus(e.message || '送信できませんでした。通信状態をご確認ください。','err');
     sendBtn.disabled=false;
     sendBtn.textContent='このお客様へ送信';
   }
