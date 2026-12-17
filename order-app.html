@@ -434,15 +434,10 @@ async function initLiff() {
   try {
     await liff.init({ liffId: LIFF_ID });
 
-    const containerMode = isContainerPickup(location.search);
-
-    // お昼予約は外部ブラウザからでも使えるよう、LINEログインを必須にしない。
-    // LINE内ですでにログイン済みの場合だけプロフィールを取得する。
+    // 注文後にお客様へLINEで確認・返信できるよう、
+    // お昼予約を含むすべての注文でLINEログインを確認する。
     if (!liff.isLoggedIn()) {
-      if (!containerMode) {
-        liff.login();
-        return;
-      }
+      liff.login({ redirectUri: location.href });
       return;
     }
 
