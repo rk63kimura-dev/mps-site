@@ -3,26 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>THE PEACE | LINE</title>
+<title>THE PEACE | ご予約・メニュー</title>
 <meta name="robots" content="noindex">
 <style>
-body{margin:0;background:#f6efe2;color:#2a1f1a;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center;padding:24px}
-.card{max-width:420px;width:100%;background:#fffaf2;border-radius:18px;padding:30px 22px;box-shadow:0 8px 28px rgba(71,45,28,.15)}
+*{box-sizing:border-box}
+body{margin:0;background:#f6efe2;color:#2a1f1a;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;display:grid;place-items:center;min-height:100vh;min-height:100dvh;text-align:center;padding:24px}
+.card{max-width:460px;width:100%;background:#fffaf2;border-radius:18px;padding:28px 20px;box-shadow:0 8px 28px rgba(71,45,28,.15)}
 h1{margin:0 0 8px;font-family:Georgia,"Times New Roman",serif;letter-spacing:.04em}
 p{line-height:1.7;color:#6f5a4d}
-a{display:block;margin-top:20px;padding:16px 18px;border-radius:12px;background:#06c755;color:white;text-decoration:none;font-weight:700;font-size:17px}
-small{display:block;margin-top:14px;color:#8a7060;line-height:1.6}
-
-*{box-sizing:border-box}
-body{min-height:100vh;min-height:100dvh}
-.card{width:100%;max-width:460px}
-.holiday{margin:24px 0 22px;padding:22px 14px 16px;background:#eeebda;border:1px solid #d2d0b4;border-radius:14px}
-.holiday[hidden]{display:none}
-.holiday .season{font-size:13px;color:#626b35;font-weight:700;letter-spacing:.08em;margin:0 0 8px}
+a{display:block;margin-top:16px;padding:15px 12px;border-radius:12px;background:#06c755;color:white;text-decoration:none;font-weight:700;font-size:16px}
+small{display:block;margin-top:12px;color:#78675b;line-height:1.65}
+.holiday{margin:22px 0 0;padding:20px 14px 16px;background:#eeebda;border:1px solid #d2d0b4;border-radius:14px}
+[hidden]{display:none!important}
+.season{font-size:13px;color:#626b35;font-weight:700;letter-spacing:.08em;margin:0 0 8px}
 .holiday h2{font-size:21px;line-height:1.5;margin:0;color:#39462b}
 .holiday p{font-size:14px;margin:9px 0;color:#544a3b}
-.holiday a{background:#626d39;margin-top:15px;font-size:16px}
-.holiday small{font-size:12px;color:#605e49;margin-top:10px}
+.holiday .deadline{font-size:12px;font-weight:700;color:#605e49}
+.holiday .direct{background:transparent;border:1.5px solid #626d39;color:#4e592e;margin-top:12px}
+.holiday .hint{font-size:12px;margin-top:8px}
+.holiday hr{border:0;border-top:1px solid #d2d0b4;margin:18px 0 0}
 a:focus-visible{outline:3px solid #907344;outline-offset:3px}
 </style>
 </head>
@@ -33,17 +32,28 @@ a:focus-visible{outline:3px solid #907344;outline-offset:3px}
 <p class="season">年末年始限定</p>
 <h2>おせちもいいけど、<br>プルドポークも。</h2>
 <p>冷凍プルドポーク＆フォカッチャセット<br>1,600円から</p>
-<a href="https://script.google.com/macros/s/AKfycbxAAOO1iCDj3rOcnhQNke1VeohVLk5RrkwwBrAE-NNaRDwz7ew1ON1A31G9_DK01_e7/exec">年末限定セットを予約する ›</a>
-<small>12/22（火）21:00締切・数量限定</small>
+<p class="deadline">12/22（火）21:00締切・数量限定</p>
+<a href="https://line.me/R/oaMessage/%40980ejimx">LINEから予約する ›</a>
+<small>LINEのメニュー左上「年末年始限定」からご予約ください。<br>通常のご予約・メニュー確認もこちらから。</small>
+<hr>
+<a class="direct" href="https://script.google.com/macros/s/AKfycbxAAOO1iCDj3rOcnhQNke1VeohVLk5RrkwwBrAE-NNaRDwz7ew1ON1A31G9_DK01_e7/exec">LINEを使わずに予約する ›</a>
+<small class="hint">Instagramでご覧の方は、先に右上の「…」から「外部ブラウザーで開く」（Safariなど）を選択すると、予約画面を開きやすくなります。白い画面になる場合も外部ブラウザーで開いてください。</small>
 </section>
+<div id="regular-menu">
 <p>ご予約・メニュー確認はLINEからどうぞ。</p>
 <a href="https://line.me/R/oaMessage/%40980ejimx">LINEで予約・メニューを見る</a>
-<small>このページはInstagramから安全に開ける入口です。</small>
+</div>
 </div>
 <script>
 (function(){
-  const offer=document.getElementById('holiday-offer');
-  if(Date.now()<Date.parse('2026-12-22T21:00:00+09:00')) offer.hidden=false;
+  function update(){
+    const active=Date.now()<Date.parse('2026-12-22T21:00:00+09:00');
+    document.getElementById('holiday-offer').hidden=!active;
+    document.getElementById('regular-menu').hidden=active;
+  }
+  update();
+  window.addEventListener('pageshow',update);
+  setInterval(update,30000);
 })();
 </script>
 </body>
