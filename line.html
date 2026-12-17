@@ -23,6 +23,14 @@ small{display:block;margin-top:12px;color:#78675b;line-height:1.65}
 .holiday .hint{font-size:12px;margin-top:8px}
 .holiday hr{border:0;border-top:1px solid #d2d0b4;margin:18px 0 0}
 a:focus-visible{outline:3px solid #907344;outline-offset:3px}
+
+button.direct{display:block;width:100%;padding:15px 12px;border-radius:12px;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.browser-help{margin-top:12px;text-align:left;padding:14px;background:#fffaf2;border:1px solid #d2d0b4;border-radius:10px}
+.browser-help h3{font-size:16px;margin:0 0 8px;color:#39462b}
+.browser-help ol{margin:8px 0;padding-left:22px;font-size:14px;line-height:1.7}
+.browser-help button{width:100%;padding:12px 8px;background:#626d39;color:white;font:inherit;font-size:14px;font-weight:700;border:0;border-radius:8px;cursor:pointer}
+.browser-help input{width:100%;font:inherit;font-size:12px;border:1px solid #c8c4b4;border-radius:5px;padding:8px;margin:8px 0}
+.browser-help small{text-align:left}
 </style>
 </head>
 <body>
@@ -36,8 +44,18 @@ a:focus-visible{outline:3px solid #907344;outline-offset:3px}
 <a href="https://line.me/R/oaMessage/%40980ejimx">LINEから予約する ›</a>
 <small>LINEのメニュー左上「年末年始限定」からご予約ください。<br>通常のご予約・メニュー確認もこちらから。</small>
 <hr>
-<a class="direct" href="https://script.google.com/macros/s/AKfycbxAAOO1iCDj3rOcnhQNke1VeohVLk5RrkwwBrAE-NNaRDwz7ew1ON1A31G9_DK01_e7/exec">LINEを使わずに予約する ›</a>
-<small class="hint">Instagramでご覧の方は、先に右上の「…」から「外部ブラウザーで開く」（Safariなど）を選択すると、予約画面を開きやすくなります。白い画面になる場合も外部ブラウザーで開いてください。</small>
+<a class="direct" id="direct-reserve" href="https://script.google.com/macros/s/AKfycbxAAOO1iCDj3rOcnhQNke1VeohVLk5RrkwwBrAE-NNaRDwz7ew1ON1A31G9_DK01_e7/exec">LINEを使わずに予約する ›</a>
+<button type="button" class="direct" id="browser-guide" aria-expanded="false" aria-controls="browser-help" hidden>LINEを使わずに予約する ›</button>
+<div class="browser-help" id="browser-help" hidden>
+<h3>Safariなどで予約する方法</h3>
+<p>Instagram内では予約画面が白くなることがあります。このページを外部ブラウザーで開いてください。</p>
+<ol><li>この画面の右上の「…」を押す</li><li>「外部ブラウザーで開く」を選ぶ</li><li>開いたページで「LINEを使わずに予約する」を押す</li></ol>
+<small>外部ブラウザーで開く項目がない場合は、下の予約URLをコピーし、Safariなどのアドレス欄に貼り付けてください。</small>
+<input id="reservation-url" type="text" value="https://script.google.com/macros/s/AKfycbxAAOO1iCDj3rOcnhQNke1VeohVLk5RrkwwBrAE-NNaRDwz7ew1ON1A31G9_DK01_e7/exec" readonly aria-label="予約ページのURL" />
+<button type="button" id="copy-reservation">予約URLをコピー</button>
+<small id="copy-status" role="status" aria-live="polite"></small>
+</div>
+<small class="hint" id="browser-hint">Instagram内で白い画面になる場合は、右上の「…」から外部ブラウザーで開いてください。</small>
 </section>
 <div id="regular-menu">
 <p>ご予約・メニュー確認はLINEからどうぞ。</p>
@@ -51,6 +69,36 @@ a:focus-visible{outline:3px solid #907344;outline-offset:3px}
     document.getElementById('holiday-offer').hidden=!active;
     document.getElementById('regular-menu').hidden=active;
   }
+
+  const direct=document.getElementById('direct-reserve');
+  const guide=document.getElementById('browser-guide');
+  const help=document.getElementById('browser-help');
+  const hint=document.getElementById('browser-hint');
+  const urlField=document.getElementById('reservation-url');
+  const status=document.getElementById('copy-status');
+  const inInstagram=/Instagram/i.test(navigator.userAgent||'');
+  if(inInstagram){
+    direct.hidden=true;
+    guide.hidden=false;
+    hint.textContent='LINEを使わない方はSafariなどでご予約いただけます。';
+  }
+  guide.addEventListener('click',function(){
+    help.hidden=!help.hidden;
+    guide.setAttribute('aria-expanded',String(!help.hidden));
+    if(!help.hidden)help.scrollIntoView({block:'nearest'});
+  });
+  document.getElementById('copy-reservation').addEventListener('click',async function(){
+    try{
+      if(!navigator.clipboard||!navigator.clipboard.writeText)throw Error('clipboard unavailable');
+      await navigator.clipboard.writeText(urlField.value);
+      status.textContent='コピーしました。Safariなどを開き、URLを貼り付けてください。';
+    }catch(e){
+      urlField.focus();urlField.select();urlField.setSelectionRange(0,urlField.value.length);
+      let copied=false;
+      try{copied=document.execCommand('copy')}catch(_){}
+      status.textContent=copied?'コピーしました。Safariなどで開いてください。':'URLを長押ししてコピーし、Safariなどで開いてください。';
+    }
+  });
   update();
   window.addEventListener('pageshow',update);
   setInterval(update,30000);
