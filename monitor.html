@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mother's Peace Monitor</title>
+<title>THE PEACE Monitor</title>
 <style>
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;background:#20140f;color:#fff}
 body.alarmMode{animation:flash 0.8s infinite}
@@ -29,11 +29,25 @@ button{font-size:48px;padding:24px 70px;border-radius:24px;border:0;margin-top:3
 .order .top{font-weight:bold;font-size:32px}
 .order .pickup-date{color:#b00020;margin-right:16px}
 .order .items{margin-top:8px;color:#444;white-space:pre-wrap}
+
+.holiday-monitor{margin:20px;padding:20px;background:#344b30;color:#fff;border-radius:14px}
+.holiday-monitor h2{margin:0 0 12px;font-size:28px}
+.holiday-monitor .summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.holiday-monitor .metric{background:#f6efdf;color:#263622;padding:12px;border-radius:9px;font-size:15px}
+.holiday-monitor .metric strong{display:block;font-size:28px;margin-top:6px}
+.holiday-monitor button{font:inherit;font-weight:bold;font-size:16px;background:#f8f0df;color:#294936;border-radius:8px;margin:6px 4px 6px 0;padding:10px 14px;cursor:pointer}
+.holiday-monitor input{padding:10px;font:inherit;font-size:16px;width:min(100%,380px);box-sizing:border-box;border:1px solid #aaa;border-radius:6px}
+.holiday-monitor a{color:#fff2ca;text-decoration:underline}
+.holiday-monitor .hday{font-size:19px;margin-top:14px;font-weight:bold}
+.holiday-monitor .horder{padding:12px;background:#faf4e6;color:#292b24;margin:8px 0;border-radius:8px;font-size:17px;line-height:1.55;white-space:pre-line}
+.holiday-monitor .hnotice{background:#f5c34b;color:#34210c;padding:12px;border-radius:8px;font-weight:bold;margin:10px 0}
+.holiday-monitor [hidden]{display:none!important}
+@media(max-width:650px){.holiday-monitor .summary{grid-template-columns:repeat(2,minmax(0,1fr))}.holiday-monitor{margin:10px;padding:12px}}
 </style>
 </head>
 <body>
 <header>
-  <h1>🥪 Mother's Peace Monitor</h1>
+  <h1>🥪 THE PEACE Monitor</h1>
   <div id="status">注文を監視中...</div>
 </header>
 
@@ -43,6 +57,32 @@ button{font-size:48px;padding:24px 70px;border-radius:24px;border:0;margin-top:3
   <div class="name" id="alertName"></div>
   <div class="items" id="alertItems"></div>
   <button onclick="acknowledge()">確認</button>
+</section>
+
+
+<section class="holiday-monitor" id="holidayMonitor">
+<h2>年末年始限定セット予約</h2>
+<div id="hMonitorStatus" role="status">管理用キーを設定すると監視を開始します。</div>
+<div id="hLogin">
+<p style="font-size:16px">初回のみ、年末予約のApps Scriptに設定した管理用キーを入力してください。</p>
+<input id="hKey" type="password" autocomplete="off" placeholder="管理用キー" aria-label="管理用キー">
+<button id="hConnect" type="button">接続</button>
+<button id="hGenerate" type="button">新しいキーを作成</button>
+<button id="hCopyKey" type="button">キーをコピー</button>
+<small id="hKeyInfo"></small>
+</div>
+<div id="hControls" hidden><button id="hDisconnect" type="button">年末監視を切断</button><button id="hEnableSound" type="button">通知音を有効にする</button></div>
+<div id="hNotice" class="hnotice" hidden><span id="hNoticeText"></span><button id="hAcknowledge" type="button">確認</button></div>
+<div id="hData" hidden>
+<div class="summary">
+<div class="metric">予約済み<strong id="hPacks">—</strong></div>
+<div class="metric">残り販売可能数<strong id="hRemaining">—</strong></div>
+<div class="metric">フォカッチャ必要数<strong id="hBread">—</strong></div>
+<div class="metric">予約売上合計<strong id="hTotal">—</strong></div>
+</div>
+<div id="hOrders"></div>
+</div>
+<p style="font-size:15px"><a href="https://docs.google.com/spreadsheets/d/1hBn1EbmnhSRmmOw2inIPjTE3a_w4SxlCbzYd_taT8yk/edit#gid=1711019218" target="_blank" rel="noopener noreferrer">年末予約台帳を開く（氏名・電話番号・備考の確認）</a></p>
 </section>
 
 <div class="list">
@@ -232,14 +272,15 @@ function orderSortValue(o){
   return d.getTime();
 }
 
+function monitorEscape(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function renderOrderCard(o, kind){
   if(o.type === 'キャンセル'){
     return `
       <div class="order cancel">
         <div class="top">⚠️ キャンセル希望</div>
-        <div class="items">👤 ${o.name || ''} 様　🕒 ${formatReceived(o.receivedAt)}</div>
-        <div>🕗 ${extractPickup(o.items)} 受取</div>
-        <div>💰 ${extractTotal(o.items)}</div>
+        <div class="items">👤 ${monitorEscape(o.name || '')} 様　🕒 ${monitorEscape(formatReceived(o.receivedAt))}</div>
+        <div>🕗 ${monitorEscape(extractPickup(o.items))} 受取</div>
+        <div>💰 ${monitorEscape(extractTotal(o.items))}</div>
       </div>
     `;
   }
@@ -249,11 +290,11 @@ function renderOrderCard(o, kind){
   return `
     <div class="order${timingClass}">
       <div class="top">
-        <span class="pickup-date">${formatOrderDate(o.date)}</span>
-        ${formatTime(o.time)}　${o.name || ''} 様　¥${o.total || ''}
+        <span class="pickup-date">${monitorEscape(formatOrderDate(o.date))}</span>
+        ${monitorEscape(formatTime(o.time))}　${monitorEscape(o.name || '')} 様　¥${monitorEscape(o.total || '')}
       </div>
-      <div class="items">${o.items || ''}</div>
-      <div>受付：${formatReceived(o.receivedAt)}</div>
+      <div class="items">${monitorEscape(o.items || '')}</div>
+      <div>受付：${monitorEscape(formatReceived(o.receivedAt))}</div>
     </div>
   `;
 }
@@ -397,6 +438,52 @@ document.body.addEventListener('click', () => {
 
 checkOrders();
 setInterval(checkOrders, 3000);
+
+(function(){
+  const url="https://script.google.com/macros/s/AKfycbxAAOO1iCDj3rOcnhQNke1VeohVLk5RrkwwBrAE-NNaRDwz7ew1ON1A31G9_DK01_e7/exec", $=id=>document.getElementById(id);
+  const labels={'2026-12-24':'12/24（木）コンテナ店','2026-12-26':'12/26（土）SHOWERS','2026-12-27':'12/27（日）SHOWERS'};
+  const fmt=n=>Number(n||0).toLocaleString('ja-JP');
+  let key='',pending=false,generation=0,seen=null,sound=false,noticeCount=0;
+  function status(t){$('hMonitorStatus').textContent=t;}
+  function reset(){generation++;key='';seen=null;noticeCount=0;$('hNotice').hidden=true;$('hData').hidden=true;$('hLogin').hidden=false;$('hControls').hidden=true;try{sessionStorage.removeItem('holidayMonitorKey')}catch(e){}}
+  $('hGenerate').onclick=()=>{const b=new Uint8Array(24);crypto.getRandomValues(b);$('hKey').value=Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');$('hKeyInfo').textContent='作成しました。このキーをコピーし、Apps Scriptのスクリプトプロパティに保存してください。';};
+  $('hCopyKey').onclick=async()=>{const input=$('hKey');if(!input.value)return;try{await navigator.clipboard.writeText(input.value);$('hKeyInfo').textContent='コピーしました。';}catch(e){input.type='text';input.focus();input.select();$('hKeyInfo').textContent='選択したキーをコピーしてください。';}};
+  $('hConnect').onclick=()=>{const v=$('hKey').value.trim();if(v.length<32){status('32文字以上の管理用キーを入力してください。');return;}generation++;key=v;seen=null;$('hKey').value='';$('hKey').type='password';status('接続確認中…');check();};
+  $('hDisconnect').onclick=()=>{reset();status('年末予約の監視を停止しました。');};
+  $('hEnableSound').onclick=async()=>{try{if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();await audioCtx.resume();sound=audioCtx.state==='running';if(sound){beep();$('hEnableSound').textContent='通知音：ON';}}catch(e){$('hEnableSound').textContent='通知音を有効にできませんでした';}};
+  $('hAcknowledge').onclick=()=>{noticeCount=0;$('hNotice').hidden=true;};
+  function render(d){
+    $('hPacks').textContent=fmt(d.packs)+' パック';$('hRemaining').textContent=fmt(d.remaining)+' パック';$('hBread').textContent=fmt(d.bread)+' 個';$('hTotal').textContent='¥'+fmt(d.total);
+    const root=$('hOrders');root.replaceChildren();
+    Object.keys(labels).forEach(day=>{
+      const rows=d.orders.filter(o=>o.day===day).sort((a,b)=>a.time.localeCompare(b.time));
+      const h=document.createElement('div');h.className='hday';h.textContent=labels[day]+'　'+rows.length+'件';root.append(h);
+      if(!rows.length){const e=document.createElement('div');e.textContent='予約なし';root.append(e);}
+      rows.forEach(o=>{const e=document.createElement('div');e.className='horder';e.textContent=o.time+'　'+o.id+'　'+o.status+'　¥'+fmt(o.total)+'\n'+['SMALL','STANDARD','PARTY'].map((v,i)=>o.qty[i]?v+' × '+o.qty[i]:'').filter(Boolean).join(' / ')+'\n肉 '+o.packs+'パック・パン '+o.bread+'個';root.append(e);});
+    });
+    $('hData').hidden=false;
+  }
+  async function check(){
+    if(!key||pending)return;pending=true;const g=generation;
+    try{
+      const res=await fetch(url+'?type=holidayMonitor&key='+encodeURIComponent(key)+'&ts='+Date.now(),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
+      if(g!==generation)return;
+      if(!res.ok)throw Error('HTTP');
+      const d=await res.json();if(g!==generation)return;
+      if(!d.ok){reset();status(d.error||'管理用キーを確認してください。');return;}
+      if(!Array.isArray(d.orders))throw Error('invalid response');
+      $('hLogin').hidden=true;$('hControls').hidden=false;try{sessionStorage.setItem('holidayMonitorKey',key)}catch(e){}
+      const now=new Set(d.orders.map(o=>o.id));
+      if(seen){const fresh=[...now].filter(id=>!seen.has(id));if(fresh.length){noticeCount+=fresh.length;$('hNoticeText').textContent='新しい年末セット予約 '+noticeCount+'件！';$('hNotice').hidden=false;if(sound){beep();setTimeout(beep,600);setTimeout(beep,1200);}}}
+      seen=now;render(d);
+      status((d.open?'受付中':'受付停止中')+'　年末予約監視中 '+new Date().toLocaleTimeString('ja-JP'));
+    }catch(e){if(g===generation)status('年末予約の接続エラー（表示中の数字は最終取得時点のものです）。再接続します。Apps Scriptの更新も確認してください。');}
+    finally{pending=false;if(g!==generation&&key)check();}
+  }
+  try{key=sessionStorage.getItem('holidayMonitorKey')||''}catch(e){}
+  if(key)check();setInterval(check,15000);
+})();
+
 </script>
 </body>
 </html>
