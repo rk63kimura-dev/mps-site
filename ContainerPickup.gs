@@ -159,6 +159,14 @@ function saveContainerPickup_(data) {
       throw Error('この受取日時の受付は終了しています。');
     }
 
+    if (
+      data.day === '2026-12-18' &&
+      Array.isArray(data.items) &&
+      data.items.some(item => item && item.id === 'prosciutto' && Number(item.count) > 0)
+    ) {
+      throw Error('生ハム＆モッツァレラ バジルペーストは本日売り切れです。');
+    }
+
     const name = String(data.name || '').trim();
 
     if (
