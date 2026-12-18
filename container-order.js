@@ -45,10 +45,33 @@
     return result;
   }
 
+  function isSoldOutForDay(itemId, day) {
+    return day === '2026-12-18' && itemId === 'prosciutto';
+  }
+
+  function refreshSoldOutState() {
+    for (const item of menu) {
+      const input = quantity.get(item.id);
+      if (!input) continue;
+      const soldOut = isSoldOutForDay(item.id, date.value || '2026-12-18');
+      input.disabled = soldOut;
+      if (soldOut) input.value = '0';
+
+      const row = input.closest('label');
+      const priceEl = row?.querySelector('[data-price]');
+      const soldOutEl = row?.querySelector('[data-soldout]');
+
+      if (soldOutEl) soldOutEl.style.display = soldOut ? 'block' : 'none';
+      if (priceEl) priceEl.style.display = soldOut ? 'none' : 'block';
+    }
+    summary();
+  }
+
   function updateTimes() {
     time.replaceChildren(new Option('時間を選んでください', ''));
     for (const label of slots(date.value)) time.add(new Option(label, label));
     time.disabled = time.length === 1;
+    refreshSoldOutState();
   }
 
   function orderItems() {
@@ -132,7 +155,8 @@
 
       row.innerHTML =
         '<div style="font-weight:700;margin-bottom:8px;">' + item.name + '</div>' +
-        '<div style="font-size:13px;color:#8a7060;margin-bottom:8px;">' + priceText + '</div>';
+        '<div data-price style="font-size:13px;color:#8a7060;margin-bottom:8px;">' + priceText + '</div>' +
+        '<div data-soldout style="display:none;font-size:14px;font-weight:800;color:#c0392b;margin-bottom:8px;">本日売り切れ</div>';
 
       const input = document.createElement('select');
       input.setAttribute('aria-label', item.name + 'の数量');
@@ -144,6 +168,7 @@
     }
 
     days.forEach(day => date.add(new Option(day, day)));
+    refreshSoldOutState();
     button.disabled = false;
 
   } catch {
