@@ -187,8 +187,11 @@ let lineUserId = null;
 let lineDisplayName = '';
 let submitInProgress = false;
 
+const reservationPaused = () => Date.now() >= Date.parse('2026-12-25T00:00:00+09:00') && Date.now() < Date.parse('2026-12-28T00:00:00+09:00');
+const pauseMessage = "12月25日（金）〜27日（日）は、店頭販売のみとなります。ネット予約注文はお休みします。";
 function isClosedDate(year, month, day) {
   return year === 2026 && (
+    (month === 12 && day >= 25 && day <= 27) ||
     (month === 8 && (day === 14 || day === 31)) ||
     (month === 9 && day >= 9 && day <= 14) ||
     (month === 10 && (day === 1 || day === 12 || day === 18 || day === 24))
@@ -402,6 +405,7 @@ function showError(msg){
 function clearError(){document.getElementById('error').classList.remove('show')}
 
 async function submitOrder(){
+  if (reservationPaused()) { showError(pauseMessage); return; }
   if(submitInProgress) return;
 
   const name=document.getElementById('nameInput').value.trim();
@@ -413,6 +417,7 @@ async function submitOrder(){
   clearError();
   if(!name){showError('お名前を入力してください');return;}
   if(!date){showError('ピックアップ日付を選んでください');return;}
+  if (date >= '2026-12-25' && date <= '2026-12-27') { showError(pauseMessage); return; }
 
   const today = new Date();
   today.setHours(0,0,0,0);
@@ -493,9 +498,16 @@ async function submitOrder(){
   }
 }
 
-buildDateOptions();
-initLiff();
-updateUI();
+if (reservationPaused()) {
+  document.getElementById('initScreen').classList.add('hide');
+  document.querySelectorAll('.card, .summary, .note, .submit-wrap').forEach(el => el.style.display = 'none');
+  document.getElementById('submitBtn').disabled = true;
+  showError(pauseMessage);
+} else {
+  buildDateOptions();
+  initLiff();
+  updateUI();
+}
 </script>
 </body>
 </html>
