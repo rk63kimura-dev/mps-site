@@ -1180,7 +1180,7 @@ if (isContainerPickup(location.search)) {
     document.getElementById('initScreen').classList.add('hide');
     showError('昼予約を読み込めませんでした。画面を開き直してください。');
   };
-  script.src = 'container-order.js';
+  script.src = 'container-order.js?v=20261225-pause';
   document.body.appendChild(script);
 } else if (Date.now() >= MORNING_ORDERS_END) {
   const header = document.querySelector('header');
