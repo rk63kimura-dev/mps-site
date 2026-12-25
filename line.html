@@ -58,6 +58,7 @@ button.direct{display:block;width:100%;padding:15px 12px;border-radius:12px;font
 <small class="hint" id="browser-hint">Instagram内で白い画面になる場合は、右上の「…」から外部ブラウザーで開いてください。</small>
 </section>
 <div id="regular-menu">
+<p id="reservation-pause" role="status" hidden>12/25（金）〜27（日）はネット予約注文をお休みします。店頭でお買い求めください。</p>
 <p>ご予約・メニュー確認はLINEからどうぞ。</p>
 <a href="https://line.me/R/oaMessage/%40980ejimx">LINEで予約・メニューを見る</a>
 </div>
@@ -68,6 +69,7 @@ button.direct{display:block;width:100%;padding:15px 12px;border-radius:12px;font
     const active=Date.now()<Date.parse('2026-12-22T21:00:00+09:00');
     document.getElementById('holiday-offer').hidden=!active;
     document.getElementById('regular-menu').hidden=active;
+    document.getElementById('reservation-pause').hidden=!(Date.now()>=Date.parse('2026-12-25T00:00:00+09:00')&&Date.now()<Date.parse('2026-12-28T00:00:00+09:00'));
   }
 
   const direct=document.getElementById('direct-reserve');
