@@ -36,7 +36,10 @@
   let previousBody = '';
   const quantity = new Map();
 
+  const reservationPaused = () => Date.now() >= Date.parse('2026-12-25T00:00:00+09:00') && Date.now() < Date.parse('2026-12-28T00:00:00+09:00');
+  const pauseMessage = "12月25日（金）〜27日（日）は、店頭販売のみとなります。ネット予約注文はお休みします。";
   function slots(day) {
+    if (day >= '2026-12-25' && day <= '2026-12-27') return [];
     const result = [];
     for (let minute = 660; minute <= 900; minute += 15) {
       const label = Math.floor(minute / 60) + ':' + String(minute % 60).padStart(2, '0');
@@ -126,6 +129,15 @@
     el('summaryTotal').textContent = '¥' + priced.total.toLocaleString();
   }
 
+  if (reservationPaused()) {
+    document.querySelector('.header-tagline').textContent = 'ネット予約受付休止中';
+    notice.textContent = pauseMessage;
+    nav.remove();
+    date.disabled = true;
+    time.disabled = true;
+    document.getElementById('initScreen').classList.add('hide');
+    return;
+  }
   await initLiff();
 
   try {
@@ -177,6 +189,7 @@
   }
 
   button.onclick = async () => {
+    if (reservationPaused()) return showError(pauseMessage);
     const items = orderItems();
     const name = el('nameInput').value.trim();
 
